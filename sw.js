@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "ivos-jatekok-hub-v1.0.1";
+const CACHE_NAME = "ivos-jatekok-hub-v1.1.0";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
