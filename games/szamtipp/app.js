@@ -133,12 +133,35 @@
     return n.toLocaleString("hu-HU", { maximumFractionDigits: 2 });
   }
 
-  function parseGuess(raw) {
+  function getUnitMultiplier(u) {
+    if (!u) return 1;
+    const s = u.toLowerCase();
+    if (s.includes("mrd") || s.includes("milliárd")) return 1e9;
+    if (s.includes("millió") || s === "m $" || s === "m") return 1e6;
+    return 1;
+  }
+
+  function parseGuess(raw, unit) {
     if (typeof raw !== "string") return null;
-    const cleaned = raw.trim().replace(/\s+/g, "").replace(",", ".");
+    const cleaned = raw.trim().toLowerCase().replace(/\s+/g, "").replace(",", ".");
     if (!cleaned) return null;
-    const num = Number(cleaned);
-    return Number.isFinite(num) ? num : null;
+    const m = cleaned.match(/^(-?\d+(?:\.\d+)?)(mrd|milliárd|millio|millió|mil|m|k|e)?$/);
+    if (!m) return null;
+    let val = Number(m[1]);
+    if (!Number.isFinite(val)) return null;
+    const suffix = m[2] || "";
+    const mult = getUnitMultiplier(unit);
+    if (suffix) {
+      let typedMult = 1;
+      if (suffix === "mrd" || suffix === "milliárd") typedMult = 1e9;
+      else if (suffix.startsWith("m")) typedMult = 1e6;
+      else if (suffix === "k" || suffix === "e") typedMult = 1e3;
+      return mult > 1 ? (val * typedMult) / mult : val * typedMult;
+    }
+    // Auto-scale raw numbers when players type full millions/billions into a "millió" / "Mrd" field
+    if (mult === 1e6 && Math.abs(val) >= 1e5) return val / 1e6;
+    if (mult === 1e9 && Math.abs(val) >= 1e6) return val / 1e9;
+    return val;
   }
 
   function syncTeams() {
@@ -220,6 +243,8 @@
     $("card-cat").textContent = g.current.cat;
     $("card-nsfw").classList.toggle("hidden", !g.current.nsfw);
     $("card-unit").textContent = g.current.u;
+    $("guess-unit-a").textContent = g.current.u;
+    $("guess-unit-b").textContent = g.current.u;
     $("card-question").textContent = g.current.q;
 
     if (!g.revealed) {
@@ -231,7 +256,13 @@
       $("award-row").classList.add("hidden");
       $("btn-next").classList.add("hidden");
       $("btn-skip").classList.remove("hidden");
-      $("card-tip").textContent = "Írjátok be a tippeket, vagy hagyjátok üresen és mondjátok szóban!";
+      const mult = getUnitMultiplier(g.current.u);
+      $("card-tip").textContent =
+        mult === 1e6
+          ? "Elég a számot beírni (pl. 500 → 500 millió), vagy üresen hagyva szóban!"
+          : mult === 1e9
+            ? "Elég a számot beírni (pl. 10 → 10 Mrd), vagy üresen hagyva szóban!"
+            : "Írjátok be a tippeket, vagy hagyjátok üresen és mondjátok szóban!";
     } else {
       $("guess-box").classList.add("hidden");
       $("answer-box").classList.remove("hidden");
@@ -248,8 +279,9 @@
   function reveal() {
     const g = state.game;
     if (!g || g.revealed) return;
-    const ga = parseGuess($("guess-a").value);
-    const gb = parseGuess($("guess-b").value);
+    const unit = g.current.u;
+    const ga = parseGuess($("guess-a").value, unit);
+    const gb = parseGuess($("guess-b").value, unit);
     g.revealed = true;
 
     const deltaRow = $("delta-row");
@@ -258,8 +290,8 @@
     if (ga !== null && gb !== null) {
       const da = Math.abs(ga - g.current.a);
       const db = Math.abs(gb - g.current.a);
-      $("delta-a").textContent = state.teamA + ": " + formatNum(ga) + " (±" + formatNum(Number(da.toFixed(2))) + ")";
-      $("delta-b").textContent = state.teamB + ": " + formatNum(gb) + " (±" + formatNum(Number(db.toFixed(2))) + ")";
+      $("delta-a").textContent = state.teamA + ": " + formatNum(Number(ga.toFixed(2))) + " " + unit + " (±" + formatNum(Number(da.toFixed(2))) + ")";
+      $("delta-b").textContent = state.teamB + ": " + formatNum(Number(gb.toFixed(2))) + " " + unit + " (±" + formatNum(Number(db.toFixed(2))) + ")";
       $("delta-a").classList.toggle("win", da < db);
       $("delta-b").classList.toggle("win", db < da);
       deltaRow.classList.remove("hidden");
