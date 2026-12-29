@@ -27,23 +27,22 @@
         <header class="brand">
           <div class="brand-badge" aria-hidden="true">#</div>
           <h1 class="brand-title">Tippeld meg a számot</h1>
-          <p class="brand-sub">Közelebb / Több-kevesebb · Objektív rekordok</p>
+          <p class="brand-sub">2–16 csapat vagy játékos · Objektív rekordok</p>
         </header>
 
         <div class="setup-card">
           <div class="field-group">
-            <span class="field-label">Csapatnevek</span>
-            <div class="teams-row">
-              <label class="team-inp team-a-inp">
-                <span class="dot dot-a"></span>
-                <input id="input-team-a" type="text" maxlength="16" placeholder="A csapat" autocomplete="off" />
-              </label>
-              <span class="vs">vs</span>
-              <label class="team-inp team-b-inp">
-                <span class="dot dot-b"></span>
-                <input id="input-team-b" type="text" maxlength="16" placeholder="B csapat" autocomplete="off" />
-              </label>
+            <div class="field-row">
+              <span class="field-label">Csapatok / játékosok (<span id="player-count-lbl">2</span>)</span>
+              <button type="button" id="btn-add-player" class="link-btn">+ Hozzáad</button>
             </div>
+            <div class="preset-row" role="group" aria-label="Gyors létszám">
+              <button type="button" class="preset-btn" data-preset="2">2 csapat</button>
+              <button type="button" class="preset-btn" data-preset="4">4 fő</button>
+              <button type="button" class="preset-btn" data-preset="8">8 fő</button>
+              <button type="button" class="preset-btn" data-preset="10">10 fő</button>
+            </div>
+            <div id="players-setup-list" class="players-setup"></div>
           </div>
 
           <div class="field-group">
@@ -68,7 +67,7 @@
           </div>
 
           <div class="bank-info">
-            <span id="bank-summary">65 kérdés · 65 új</span>
+            <span id="bank-summary">120 kérdés · 120 új</span>
             <button type="button" id="btn-reset-used" class="link-btn">Újra mind</button>
           </div>
         </div>
@@ -97,16 +96,7 @@
         </div>
       </header>
 
-      <div class="scoreboard">
-        <div class="score-pill team-a">
-          <span class="s-name-wrap"><span class="dot dot-a"></span><span id="lbl-team-a" class="s-name">A csapat</span></span>
-          <span id="score-a" class="s-num">0</span>
-        </div>
-        <div class="score-pill team-b">
-          <span id="score-b" class="s-num">0</span>
-          <span class="s-name-wrap"><span id="lbl-team-b" class="s-name">B csapat</span><span class="dot dot-b"></span></span>
-        </div>
-      </div>
+      <div id="score-strip" class="score-strip" aria-label="Állás"></div>
 
       <main class="stage">
         <article class="q-card">
@@ -115,39 +105,21 @@
               <span id="card-cat" class="cat-badge">MAGYARORSZÁG</span>
               <span id="card-nsfw" class="nsfw-badge hidden">18+</span>
             </div>
-            <span id="card-unit" class="unit-badge">méter</span>
+            <span id="card-unit" class="unit-badge">m</span>
           </div>
 
           <div class="card-body">
             <h2 id="card-question" class="card-question">...</h2>
 
-            <!-- Guess Inputs (optional; leave blank for verbal mode) -->
-            <div id="guess-box" class="guess-box">
-              <label class="guess-col col-a">
-                <span id="guess-lbl-a" class="guess-lbl">A csapat tippje</span>
-                <div class="guess-input-wrap">
-                  <input id="guess-a" type="text" inputmode="decimal" placeholder="0" autocomplete="off" />
-                  <span id="guess-unit-a" class="guess-unit">m</span>
-                </div>
-              </label>
-              <label class="guess-col col-b">
-                <span id="guess-lbl-b" class="guess-lbl">B csapat tippje</span>
-                <div class="guess-input-wrap">
-                  <input id="guess-b" type="text" inputmode="decimal" placeholder="0" autocomplete="off" />
-                  <span id="guess-unit-b" class="guess-unit">m</span>
-                </div>
-              </label>
-            </div>
+            <!-- Dynamic Guess Inputs (2-16 players / teams) -->
+            <div id="guess-box" class="guess-box"></div>
 
             <!-- Reveal Area -->
             <div id="answer-box" class="answer-box hidden">
               <span class="answer-eyebrow">HELYES ÉRTÉK</span>
               <div id="answer-val" class="answer-val">0</div>
               <div id="answer-note" class="answer-note"></div>
-              <div id="delta-row" class="delta-row hidden">
-                <div id="delta-a" class="delta-chip chip-a"></div>
-                <div id="delta-b" class="delta-chip chip-b"></div>
-              </div>
+              <div id="delta-list" class="delta-list hidden"></div>
               <p id="verdict-text" class="verdict-text hidden"></p>
             </div>
           </div>
@@ -166,16 +138,7 @@
           Felfedés &amp; összehasonlítás
         </button>
 
-        <div id="award-row" class="award-row hidden">
-          <button type="button" id="btn-win-a" class="btn-win btn-win-a">
-            <span class="w-plus">+1 pont</span>
-            <span id="win-lbl-a" class="w-name">A csapat</span>
-          </button>
-          <button type="button" id="btn-win-b" class="btn-win btn-win-b">
-            <span class="w-plus">+1 pont</span>
-            <span id="win-lbl-b" class="w-name">B csapat</span>
-          </button>
-        </div>
+        <div id="award-row" class="award-row hidden"></div>
 
         <button type="button" id="btn-next" class="btn-primary hidden">Következő kör</button>
       </footer>
@@ -190,11 +153,7 @@
         </div>
         <p class="eyebrow">JÁTÉK VÉGE</p>
         <h2 id="winner-title" class="winner-title">Győztes!</h2>
-        <div class="final-scores">
-          <div id="final-a" class="f-box team-a"><span id="f-name-a">A csapat</span><strong id="f-score-a">0</strong></div>
-          <span class="f-dash">–</span>
-          <div id="final-b" class="f-box team-b"><span id="f-name-b">B csapat</span><strong id="f-score-b">0</strong></div>
-        </div>
+        <ol id="standings-list" class="standings-list"></ol>
         <div class="recap-box">
           <div class="recap-head">Körök</div>
           <ul id="recap-list" class="recap-list"></ul>
@@ -219,10 +178,10 @@
           </button>
         </div>
         <ol class="rules-list">
-          <li>Mindkét csapat tippel egy számot az adott objektív kérdésre (pl. rekord, magasság, ár, fogyasztás).</li>
-          <li><strong>Beírós mód:</strong> Írjátok be a tippeket, nyomjátok a <em>Felfedés</em> gombot — az app kiszámolja, ki volt közelebb!</li>
-          <li><strong>Gyors szóbeli mód:</strong> Ha nincs kedvetek gépelni, hagyjátok üresen, mondjátok ki hangosan, fedjétek fel a választ, és adjátok a <strong>+1 pontot</strong> a közelebbi csapatnak!</li>
-          <li><strong>Ivós szabály:</strong> A távolabbi csapat iszik egy kortyot (<strong>Telitalálatnál</strong> dupla korty!).</li>
+          <li><strong>2–16 csapat vagy egyéni játékos</strong> játszhat egyszerre (használd a gyors <em>4 fő / 8 fő / 10 fő</em> gombokat!).</li>
+          <li><strong>Beírós mód:</strong> Írjátok be a tippeket (a mértékegység ott van a mezőben, de a nyers számokat is átváltja az app!), majd nyomjátok a <em>Felfedés</em> gombot — az app sorba rendezi mindenki tippjét!</li>
+          <li><strong>Gyors szóbeli mód:</strong> Hagyjátok üresen, mondjátok ki hangosan, fedjétek fel a választ, majd adjátok a <strong>+1 pontot</strong> a közelebbi játékosnak/csapatnak!</li>
+          <li><strong>Ivós szabály:</strong> A győztesen kívül mindenki iszik (<strong>Telitalálatnál</strong> dupla korty!).</li>
           <li><strong>Átugrás:</strong> Nem jár pont, marad a körszám.</li>
         </ol>
       </div>
