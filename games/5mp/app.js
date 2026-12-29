@@ -34,7 +34,7 @@
       if (!raw) return defaultState();
       const p = JSON.parse(raw);
       return {
-        players: Array.isArray(p.players) && p.players.length >= 2 ? p.players.slice(0, 12) : defaultState().players,
+        players: Array.isArray(p.players) && p.players.length >= 2 ? p.players.slice(0, 16) : defaultState().players,
         targetScore: [5, 7, 10].includes(p.targetScore) ? p.targetScore : 7,
         nsfwMode: ["off", "mixed", "only"].includes(p.nsfwMode) ? p.nsfwMode : "off",
         muted: Boolean(p.muted),
@@ -152,7 +152,7 @@
     const list = $("players-setup-list");
     list.innerHTML = "";
     $("player-count-lbl").textContent = String(state.players.length);
-    $("btn-add-player").disabled = state.players.length >= 12;
+    $("btn-add-player").disabled = state.players.length >= 16;
 
     state.players.forEach((name, idx) => {
       const row = document.createElement("div");
@@ -397,7 +397,7 @@
 
   // Events
   $("btn-add-player").addEventListener("click", () => {
-    if (state.players.length >= 12) return;
+    if (state.players.length >= 16) return;
     state.players.push((state.players.length + 1) + ". játékos");
     saveState();
     renderHome();
