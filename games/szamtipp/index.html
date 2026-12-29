@@ -118,30 +118,38 @@
             <span id="card-unit" class="unit-badge">méter</span>
           </div>
 
-          <h2 id="card-question" class="card-question">...</h2>
+          <div class="card-body">
+            <h2 id="card-question" class="card-question">...</h2>
 
-          <!-- Guess Inputs (optional; leave blank for verbal mode) -->
-          <div id="guess-box" class="guess-box">
-            <label class="guess-col col-a">
-              <span id="guess-lbl-a" class="guess-lbl">A csapat tippje</span>
-              <input id="guess-a" type="text" inputmode="decimal" placeholder="opcionális" autocomplete="off" />
-            </label>
-            <label class="guess-col col-b">
-              <span id="guess-lbl-b" class="guess-lbl">B csapat tippje</span>
-              <input id="guess-b" type="text" inputmode="decimal" placeholder="opcionális" autocomplete="off" />
-            </label>
-          </div>
-
-          <!-- Reveal Area -->
-          <div id="answer-box" class="answer-box hidden">
-            <span class="answer-eyebrow">HELYES ÉRTÉK</span>
-            <div id="answer-val" class="answer-val">0</div>
-            <div id="answer-note" class="answer-note"></div>
-            <div id="delta-row" class="delta-row hidden">
-              <div id="delta-a" class="delta-chip chip-a"></div>
-              <div id="delta-b" class="delta-chip chip-b"></div>
+            <!-- Guess Inputs (optional; leave blank for verbal mode) -->
+            <div id="guess-box" class="guess-box">
+              <label class="guess-col col-a">
+                <span id="guess-lbl-a" class="guess-lbl">A csapat tippje</span>
+                <div class="guess-input-wrap">
+                  <input id="guess-a" type="text" inputmode="decimal" placeholder="0" autocomplete="off" />
+                  <span id="guess-unit-a" class="guess-unit">m</span>
+                </div>
+              </label>
+              <label class="guess-col col-b">
+                <span id="guess-lbl-b" class="guess-lbl">B csapat tippje</span>
+                <div class="guess-input-wrap">
+                  <input id="guess-b" type="text" inputmode="decimal" placeholder="0" autocomplete="off" />
+                  <span id="guess-unit-b" class="guess-unit">m</span>
+                </div>
+              </label>
             </div>
-            <p id="verdict-text" class="verdict-text hidden"></p>
+
+            <!-- Reveal Area -->
+            <div id="answer-box" class="answer-box hidden">
+              <span class="answer-eyebrow">HELYES ÉRTÉK</span>
+              <div id="answer-val" class="answer-val">0</div>
+              <div id="answer-note" class="answer-note"></div>
+              <div id="delta-row" class="delta-row hidden">
+                <div id="delta-a" class="delta-chip chip-a"></div>
+                <div id="delta-b" class="delta-chip chip-b"></div>
+              </div>
+              <p id="verdict-text" class="verdict-text hidden"></p>
+            </div>
           </div>
 
           <p id="card-tip" class="card-tip">Írjátok be a tippeket, vagy hagyjátok üresen és mondjátok szóban!</p>
